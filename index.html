@@ -1,0 +1,3643 @@
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>售后服务管理系统</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdmirror.com/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <link rel="stylesheet" href="https://static0.xesimg.com/alading-resources/css/css2.css?family=Noto+Serif+SC:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap">
+    <style>
+      /* ===== 全局样式 ===== */
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Noto Sans SC", Tahoma, Arial, sans-serif;
+        background: #f0f2ff;
+        margin: 0;
+        overflow-x: hidden;
+      }
+
+      /* ===== 欢迎动画遮罩 ===== */
+      #welcome-overlay {
+        position: fixed;
+        inset: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.8s ease, transform 0.8s ease;
+      }
+
+      #welcome-overlay.hide {
+        opacity: 0;
+        transform: scale(1.05);
+        pointer-events: none;
+      }
+
+      /* ===== 阿噗角色 CSS动画 ===== */
+      .apoo-container {
+        position: relative;
+        width: 160px;
+        height: 200px;
+        animation: apoo-float 3s ease-in-out infinite;
+      }
+
+      @keyframes apoo-float {
+
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+
+        50% {
+          transform: translateY(-18px);
+        }
+      }
+
+      /* 身体 */
+      .apoo-body {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90px;
+        height: 80px;
+        background: linear-gradient(160deg, #ffe0b2, #ffcc80);
+        border-radius: 50% 50% 45% 45%;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      /* 头部 */
+      .apoo-head {
+        position: absolute;
+        bottom: 85px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(160deg, #ffe0b2, #ffcc80);
+        border-radius: 50%;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      /* 耳朵 */
+      .apoo-ear-left,
+      .apoo-ear-right {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        background: #ffcc80;
+        border-radius: 50%;
+      }
+
+      .apoo-ear-left {
+        bottom: 149px;
+        left: 33px;
+        box-shadow: -2px -2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .apoo-ear-right {
+        bottom: 149px;
+        right: 33px;
+        box-shadow: 2px -2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .apoo-ear-inner {
+        width: 12px;
+        height: 12px;
+        background: #ffb74d;
+        border-radius: 50%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      /* 眼睛 */
+      .apoo-eyes {
+        position: absolute;
+        bottom: 108px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .apoo-eye {
+        width: 14px;
+        height: 14px;
+        background: #37474f;
+        border-radius: 50%;
+        position: relative;
+        animation: apoo-blink 4s ease-in-out infinite;
+      }
+
+      .apoo-eye::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        width: 5px;
+        height: 5px;
+        background: white;
+        border-radius: 50%;
+      }
+
+      @keyframes apoo-blink {
+
+        0%,
+        90%,
+        100% {
+          transform: scaleY(1);
+        }
+
+        95% {
+          transform: scaleY(0.1);
+        }
+      }
+
+      /* 鼻子 */
+      .apoo-nose {
+        position: absolute;
+        bottom: 98px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 10px;
+        height: 7px;
+        background: #ef9a9a;
+        border-radius: 50%;
+      }
+
+      /* 嘴巴 */
+      .apoo-mouth {
+        position: absolute;
+        bottom: 90px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 20px;
+        height: 10px;
+        border-bottom: 3px solid #e57373;
+        border-left: 2px solid #e57373;
+        border-right: 2px solid #e57373;
+        border-radius: 0 0 10px 10px;
+      }
+
+      /* 腮红 */
+      .apoo-cheek {
+        position: absolute;
+        width: 18px;
+        height: 10px;
+        background: rgba(255, 138, 128, 0.5);
+        border-radius: 50%;
+      }
+
+      .apoo-cheek-left {
+        bottom: 100px;
+        left: 35px;
+      }
+
+      .apoo-cheek-right {
+        bottom: 100px;
+        right: 35px;
+      }
+
+      /* 手 */
+      .apoo-hand-left,
+      .apoo-hand-right {
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        background: #ffcc80;
+        border-radius: 50%;
+        bottom: 60px;
+      }
+
+      .apoo-hand-left {
+        left: 20px;
+        animation: apoo-wave 1s ease-in-out 1s 5;
+        transform-origin: bottom right;
+      }
+
+      .apoo-hand-right {
+        right: 20px;
+      }
+
+      @keyframes apoo-wave {
+
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+
+        25% {
+          transform: rotate(-30deg);
+        }
+
+        75% {
+          transform: rotate(20deg);
+        }
+      }
+
+      /* 尾巴/脚 */
+      .apoo-feet {
+        position: absolute;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 12px;
+      }
+
+      .apoo-foot {
+        width: 26px;
+        height: 18px;
+        background: #ffb74d;
+        border-radius: 50% 50% 40% 40%;
+      }
+
+      /* 肚皮 */
+      .apoo-belly {
+        position: absolute;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 50px;
+        height: 45px;
+        background: rgba(255, 255, 255, 0.4);
+        border-radius: 50%;
+      }
+
+      /* 星星装饰 */
+      .star {
+        position: absolute;
+        color: rgba(255, 255, 255, 0.8);
+        animation: star-twinkle 2s ease-in-out infinite;
+      }
+
+      @keyframes star-twinkle {
+
+        0%,
+        100% {
+          opacity: 0.3;
+          transform: scale(0.8);
+        }
+
+        50% {
+          opacity: 1;
+          transform: scale(1.2);
+        }
+      }
+
+      /* 欢迎文字 */
+      .welcome-text {
+        color: white;
+        text-align: center;
+        margin-top: 30px;
+      }
+
+      .welcome-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        font-family: "Noto Serif SC", serif;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        letter-spacing: 0.05em;
+      }
+
+      .welcome-sub {
+        font-size: 1rem;
+        opacity: 0.85;
+        margin-top: 8px;
+        letter-spacing: 0.15em;
+      }
+
+      /* 加载点 */
+      .loading-dots {
+        display: flex;
+        gap: 8px;
+        margin-top: 28px;
+        justify-content: center;
+      }
+
+      .loading-dot {
+        width: 10px;
+        height: 10px;
+        background: white;
+        border-radius: 50%;
+        animation: dot-bounce 1.4s ease-in-out infinite;
+      }
+
+      .loading-dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .loading-dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes dot-bounce {
+
+        0%,
+        80%,
+        100% {
+          transform: scale(0.6);
+          opacity: 0.5;
+        }
+
+        40% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* ===== 登录页面 ===== */
+      #login-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .login-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        padding: 48px 40px;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 30px 80px rgba(102, 126, 234, 0.35), 0 8px 30px rgba(0, 0, 0, 0.15);
+        animation: login-appear 0.6s ease-out;
+      }
+
+      @keyframes login-appear {
+        from {
+          opacity: 0;
+          transform: translateY(30px) scale(0.95);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .login-logo {
+        text-align: center;
+        margin-bottom: 32px;
+      }
+
+      .login-logo .logo-icon {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: white;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        margin-bottom: 16px;
+      }
+
+      .login-logo h1 {
+        font-family: "Noto Serif SC", serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin: 0;
+      }
+
+      .login-logo p {
+        color: #718096;
+        font-size: 0.85rem;
+        margin-top: 4px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 8px;
+      }
+
+      .form-input-wrap {
+        position: relative;
+      }
+
+      .form-input-wrap i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #a0aec0;
+        font-size: 0.95rem;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 12px 14px 12px 42px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        color: #2d3748;
+        background: #f7fafc;
+        transition: all 0.3s ease;
+        outline: none;
+      }
+
+      .form-input:focus {
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
+      }
+
+      .login-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        letter-spacing: 0.05em;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .login-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+      }
+
+      .login-btn:active {
+        transform: translateY(0);
+      }
+
+      .login-btn::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0);
+        transition: background 0.3s;
+      }
+
+      .login-btn:hover::after {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .demo-accounts {
+        margin-top: 24px;
+        padding: 16px;
+        background: #f7fafc;
+        border-radius: 12px;
+        border: 1px dashed #cbd5e0;
+      }
+
+      .demo-accounts h4 {
+        font-size: 0.8rem;
+        color: #718096;
+        font-weight: 600;
+        margin-bottom: 10px;
+        text-align: center;
+      }
+
+      .demo-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 0;
+        border-bottom: 1px solid #edf2f7;
+        cursor: pointer;
+        transition: all 0.2s;
+        border-radius: 6px;
+        padding: 6px 8px;
+      }
+
+      .demo-item:hover {
+        background: #edf2f7;
+      }
+
+      .demo-item:last-child {
+        border-bottom: none;
+      }
+
+      .demo-badge {
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-weight: 600;
+      }
+
+      .badge-admin {
+        background: #ebf8ff;
+        color: #2b6cb0;
+      }
+
+      .badge-kefu {
+        background: #f0fff4;
+        color: #276749;
+      }
+
+      .badge-user {
+        background: #fff5f5;
+        color: #c53030;
+      }
+
+      .demo-cred {
+        font-size: 0.78rem;
+        color: #718096;
+      }
+
+      .error-msg {
+        color: #e53e3e;
+        font-size: 0.82rem;
+        margin-top: 8px;
+        display: none;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* ===== 主应用页面 ===== */
+      #main-app {
+        display: none;
+        min-height: 100vh;
+      }
+
+      /* ===== 侧边栏 ===== */
+      .sidebar {
+        width: 260px;
+        background: linear-gradient(180deg, #2d1b69 0%, #1a0836 100%);
+        min-height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 100;
+        transition: transform 0.3s ease;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .sidebar-header {
+        padding: 28px 24px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .sidebar-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .sidebar-logo-icon {
+        width: 42px;
+        height: 42px;
+        background: linear-gradient(135deg, #667eea, #f093fb);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+
+      .sidebar-logo-text {
+        font-family: "Noto Serif SC", serif;
+        color: white;
+        font-weight: 700;
+        font-size: 1.05rem;
+        line-height: 1.2;
+      }
+
+      .sidebar-logo-sub {
+        font-size: 0.7rem;
+        color: rgba(255, 255, 255, 0.5);
+        font-weight: 400;
+        font-family: "Noto Sans SC", sans-serif;
+      }
+
+      .user-info-panel {
+        padding: 16px 24px;
+        margin: 12px 16px;
+        background: rgba(255, 255, 255, 0.07);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f093fb, #667eea);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        flex-shrink: 0;
+      }
+
+      .user-name {
+        color: white;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .user-role-badge {
+        font-size: 0.68rem;
+        padding: 2px 8px;
+        border-radius: 20px;
+        margin-top: 3px;
+        display: inline-block;
+      }
+
+      .role-admin-badge {
+        background: rgba(102, 126, 234, 0.35);
+        color: #a5b4fc;
+      }
+
+      .role-kefu-badge {
+        background: rgba(72, 187, 120, 0.25);
+        color: #9ae6b4;
+      }
+
+      .role-user-badge {
+        background: rgba(252, 129, 74, 0.25);
+        color: #fbd38d;
+      }
+
+      .nav-section {
+        padding: 8px 16px 0;
+      }
+
+      .nav-label {
+        font-size: 0.68rem;
+        color: rgba(255, 255, 255, 0.35);
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        padding: 4px 8px 8px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        cursor: pointer;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.9rem;
+        transition: all 0.25s ease;
+        margin-bottom: 3px;
+        position: relative;
+      }
+
+      .nav-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+      }
+
+      .nav-item.active {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.5), rgba(240, 147, 251, 0.3));
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+      }
+
+      .nav-item.active::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 4px;
+        height: 60%;
+        background: linear-gradient(180deg, #667eea, #f093fb);
+        border-radius: 0 4px 4px 0;
+      }
+
+      .nav-item i {
+        width: 20px;
+        text-align: center;
+        font-size: 0.95rem;
+      }
+
+      .nav-badge {
+        margin-left: auto;
+        background: linear-gradient(135deg, #667eea, #f093fb);
+        color: white;
+        font-size: 0.65rem;
+        padding: 2px 7px;
+        border-radius: 20px;
+        font-weight: 700;
+      }
+
+      .sidebar-footer {
+        margin-top: auto;
+        padding: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .logout-btn {
+        width: 100%;
+        padding: 10px;
+        background: rgba(255, 100, 100, 0.15);
+        color: rgba(255, 150, 150, 0.9);
+        border: 1px solid rgba(255, 100, 100, 0.2);
+        border-radius: 10px;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .logout-btn:hover {
+        background: rgba(255, 100, 100, 0.25);
+        color: #fc8181;
+      }
+
+      /* ===== 主内容区 ===== */
+      .main-content {
+        margin-left: 260px;
+        padding: 24px;
+        min-height: 100vh;
+        background: #f0f2ff;
+      }
+
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 28px;
+        background: white;
+        padding: 16px 24px;
+        border-radius: 16px;
+        box-shadow: 0 2px 15px rgba(102, 126, 234, 0.08);
+      }
+
+      .top-bar-left h2 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #2d3748;
+        font-family: "Noto Serif SC", serif;
+      }
+
+      .top-bar-left p {
+        font-size: 0.82rem;
+        color: #718096;
+        margin-top: 2px;
+      }
+
+      .top-bar-right {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .icon-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #f7fafc;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #718096;
+        transition: all 0.2s;
+        position: relative;
+      }
+
+      .icon-btn:hover {
+        background: #667eea;
+        color: white;
+      }
+
+      .notif-dot {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 8px;
+        height: 8px;
+        background: #f093fb;
+        border-radius: 50%;
+        border: 2px solid white;
+      }
+
+      .hamburger-btn {
+        display: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #f7fafc;
+        border: none;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+        color: #718096;
+      }
+
+      /* ===== 统计卡片 ===== */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+
+      .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: 0 2px 15px rgba(102, 126, 234, 0.08);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 35px rgba(102, 126, 234, 0.18);
+      }
+
+      .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        opacity: 0.08;
+        transform: translate(20px, -20px);
+      }
+
+      .stat-card-1::before {
+        background: #667eea;
+      }
+
+      .stat-card-2::before {
+        background: #48bb78;
+      }
+
+      .stat-card-3::before {
+        background: #ed8936;
+      }
+
+      .stat-card-4::before {
+        background: #e53e3e;
+      }
+
+      .stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        margin-bottom: 14px;
+      }
+
+      .stat-icon-1 {
+        background: linear-gradient(135deg, #667eea22, #667eea44);
+        color: #667eea;
+      }
+
+      .stat-icon-2 {
+        background: linear-gradient(135deg, #48bb7822, #48bb7844);
+        color: #48bb78;
+      }
+
+      .stat-icon-3 {
+        background: linear-gradient(135deg, #ed893622, #ed893644);
+        color: #ed8936;
+      }
+
+      .stat-icon-4 {
+        background: linear-gradient(135deg, #e53e3e22, #e53e3e44);
+        color: #e53e3e;
+      }
+
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #2d3748;
+        line-height: 1;
+      }
+
+      .stat-label {
+        font-size: 0.8rem;
+        color: #718096;
+        margin-top: 6px;
+      }
+
+      .stat-change {
+        font-size: 0.75rem;
+        margin-top: 8px;
+      }
+
+      .stat-up {
+        color: #48bb78;
+      }
+
+      .stat-down {
+        color: #e53e3e;
+      }
+
+      /* ===== 内容面板 ===== */
+      .panel {
+        display: none;
+      }
+
+      .panel.active {
+        display: block;
+      }
+
+      .card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 2px 15px rgba(102, 126, 234, 0.08);
+        margin-bottom: 22px;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #f0f2ff;
+      }
+
+      .card-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .card-title i {
+        color: #667eea;
+      }
+
+      /* ===== 表格 ===== */
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .data-table th {
+        background: #f7f8ff;
+        color: #718096;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 12px 16px;
+        text-align: left;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .data-table th:first-child {
+        border-radius: 10px 0 0 10px;
+      }
+
+      .data-table th:last-child {
+        border-radius: 0 10px 10px 0;
+      }
+
+      .data-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f0f2ff;
+        font-size: 0.88rem;
+        color: #4a5568;
+      }
+
+      .data-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .data-table tr {
+        transition: background 0.2s;
+      }
+
+      .data-table tr:hover td {
+        background: #f7f8ff;
+      }
+
+      /* 状态标签 */
+      .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-block;
+      }
+
+      .status-paid {
+        background: #f0fff4;
+        color: #276749;
+      }
+
+      .status-pending {
+        background: #fffbeb;
+        color: #92400e;
+      }
+
+      .status-shipped {
+        background: #ebf8ff;
+        color: #2c5282;
+      }
+
+      .status-cancelled {
+        background: #fff5f5;
+        color: #9b2c2c;
+      }
+
+      .status-processing {
+        background: #f5f3ff;
+        color: #5b21b6;
+      }
+
+      .status-resolved {
+        background: #f0fff4;
+        color: #276749;
+      }
+
+      .status-open {
+        background: #fffbeb;
+        color: #92400e;
+      }
+
+      .status-rejected {
+        background: #fff5f5;
+        color: #9b2c2c;
+      }
+
+      /* ===== 按钮 ===== */
+      .btn {
+        padding: 8px 18px;
+        border-radius: 10px;
+        font-size: 0.83rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+      }
+
+      .btn-primary:hover {
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.45);
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, #48bb78, #38a169);
+        color: white;
+        box-shadow: 0 4px 15px rgba(72, 187, 120, 0.25);
+      }
+
+      .btn-danger {
+        background: linear-gradient(135deg, #fc8181, #e53e3e);
+        color: white;
+        box-shadow: 0 4px 15px rgba(229, 62, 62, 0.2);
+      }
+
+      .btn-outline {
+        background: transparent;
+        color: #667eea;
+        border: 2px solid #667eea;
+      }
+
+      .btn-outline:hover {
+        background: #667eea;
+        color: white;
+      }
+
+      .btn-sm {
+        padding: 5px 12px;
+        font-size: 0.78rem;
+        border-radius: 8px;
+      }
+
+      .btn-xs {
+        padding: 3px 8px;
+        font-size: 0.72rem;
+        border-radius: 6px;
+      }
+
+      /* ===== 搜索/过滤栏 ===== */
+      .filter-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .search-input {
+        flex: 1;
+        min-width: 200px;
+        padding: 10px 16px 10px 38px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.875rem;
+        outline: none;
+        background: #f7fafc;
+        transition: all 0.3s;
+      }
+
+      .search-input:focus {
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .search-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 200px;
+      }
+
+      .search-wrap i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #a0aec0;
+      }
+
+      .filter-select {
+        padding: 10px 14px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.875rem;
+        outline: none;
+        background: white;
+        color: #4a5568;
+        cursor: pointer;
+        transition: border-color 0.3s;
+      }
+
+      .filter-select:focus {
+        border-color: #667eea;
+      }
+
+      /* ===== 权限管理 ===== */
+      .perm-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+
+      .perm-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 2px 15px rgba(102, 126, 234, 0.08);
+        border-top: 4px solid;
+        transition: all 0.3s;
+      }
+
+      .perm-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 35px rgba(102, 126, 234, 0.15);
+      }
+
+      .perm-card-admin {
+        border-top-color: #667eea;
+      }
+
+      .perm-card-kefu {
+        border-top-color: #48bb78;
+      }
+
+      .perm-card-user {
+        border-top-color: #ed8936;
+      }
+
+      .perm-card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .perm-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: white;
+      }
+
+      .perm-avatar-admin {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+      }
+
+      .perm-avatar-kefu {
+        background: linear-gradient(135deg, #48bb78, #38a169);
+      }
+
+      .perm-avatar-user {
+        background: linear-gradient(135deg, #ed8936, #dd6b20);
+      }
+
+      .perm-title {
+        font-weight: 700;
+        color: #2d3748;
+      }
+
+      .perm-count {
+        font-size: 0.78rem;
+        color: #718096;
+      }
+
+      .perm-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .perm-list li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 0;
+        border-bottom: 1px solid #f0f2ff;
+        font-size: 0.85rem;
+        color: #4a5568;
+      }
+
+      .perm-list li:last-child {
+        border-bottom: none;
+      }
+
+      .perm-list li i {
+        font-size: 0.8rem;
+      }
+
+      .perm-on {
+        color: #48bb78;
+      }
+
+      .perm-off {
+        color: #cbd5e0;
+      }
+
+      /* 用户管理表格内的开关 */
+      .toggle-switch {
+        position: relative;
+        width: 40px;
+        height: 22px;
+        display: inline-block;
+      }
+
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .toggle-slider {
+        position: absolute;
+        inset: 0;
+        background: #cbd5e0;
+        border-radius: 22px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .toggle-slider:before {
+        content: '';
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        background: white;
+        border-radius: 50%;
+        left: 3px;
+        top: 3px;
+        transition: 0.3s;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .toggle-switch input:checked+.toggle-slider {
+        background: #667eea;
+      }
+
+      .toggle-switch input:checked+.toggle-slider:before {
+        transform: translateX(18px);
+      }
+
+      /* ===== 模态框 ===== */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+
+      .modal-overlay.open {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      .modal {
+        background: white;
+        border-radius: 20px;
+        padding: 32px;
+        width: 90%;
+        max-width: 520px;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+        transform: scale(0.9) translateY(20px);
+        transition: all 0.3s;
+      }
+
+      .modal-overlay.open .modal {
+        transform: scale(1) translateY(0);
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      .modal-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #2d3748;
+        font-family: "Noto Serif SC", serif;
+      }
+
+      .modal-close {
+        cursor: pointer;
+        color: #a0aec0;
+        font-size: 1.2rem;
+        transition: color 0.2s;
+      }
+
+      .modal-close:hover {
+        color: #2d3748;
+      }
+
+      .modal-field {
+        margin-bottom: 16px;
+      }
+
+      .modal-field label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 6px;
+      }
+
+      .modal-input {
+        width: 100%;
+        padding: 10px 14px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 0.3s;
+      }
+
+      .modal-input:focus {
+        border-color: #667eea;
+      }
+
+      .modal-footer {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        margin-top: 24px;
+      }
+
+      /* ===== 权限锁定提示 ===== */
+      .locked-overlay {
+        position: relative;
+      }
+
+      .lock-msg {
+        text-align: center;
+        padding: 40px 20px;
+        color: #a0aec0;
+      }
+
+      .lock-msg i {
+        font-size: 2.5rem;
+        margin-bottom: 12px;
+        display: block;
+      }
+
+      .lock-msg p {
+        font-size: 0.9rem;
+      }
+
+      /* ===== 时间线（售后处理过程）===== */
+      .timeline {
+        padding: 8px 0;
+      }
+
+      .timeline-item {
+        display: flex;
+        gap: 16px;
+        padding: 0 0 24px;
+        position: relative;
+      }
+
+      .timeline-item:last-child {
+        padding-bottom: 0;
+      }
+
+      .timeline-item:last-child .timeline-line {
+        display: none;
+      }
+
+      .timeline-dot {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 1;
+      }
+
+      .tl-dot-1 {
+        background: #ebf8ff;
+        color: #2b6cb0;
+      }
+
+      .tl-dot-2 {
+        background: #f5f3ff;
+        color: #5b21b6;
+      }
+
+      .tl-dot-3 {
+        background: #f0fff4;
+        color: #276749;
+      }
+
+      .tl-dot-4 {
+        background: #fffbeb;
+        color: #92400e;
+      }
+
+      .timeline-line {
+        position: absolute;
+        left: 18px;
+        top: 36px;
+        width: 2px;
+        height: calc(100% - 36px);
+        background: #e2e8f0;
+      }
+
+      .timeline-body {
+        flex: 1;
+      }
+
+      .tl-title {
+        font-weight: 700;
+        color: #2d3748;
+        font-size: 0.9rem;
+      }
+
+      .tl-time {
+        font-size: 0.75rem;
+        color: #a0aec0;
+        margin-top: 2px;
+      }
+
+      .tl-desc {
+        font-size: 0.83rem;
+        color: #718096;
+        margin-top: 6px;
+        line-height: 1.5;
+      }
+
+      /* ===== 通知提示 ===== */
+      .toast {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        background: white;
+        border-radius: 14px;
+        padding: 16px 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 9000;
+        transform: translateX(120%);
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border-left: 4px solid #667eea;
+        max-width: 320px;
+      }
+
+      .toast.show {
+        transform: translateX(0);
+      }
+
+      .toast-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #f0f0ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #667eea;
+        flex-shrink: 0;
+      }
+
+      .toast-msg {
+        font-size: 0.875rem;
+        color: #2d3748;
+        font-weight: 500;
+      }
+
+      .toast-sub {
+        font-size: 0.78rem;
+        color: #718096;
+      }
+
+      /* ===== 移动端响应 ===== */
+      .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 99;
+        display: none;
+      }
+
+      @media (max-width: 1024px) {
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .perm-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+
+        .sidebar.open {
+          transform: translateX(0);
+        }
+
+        .sidebar-overlay {
+          display: block;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.3s;
+        }
+
+        .sidebar-overlay.show {
+          opacity: 1;
+          pointer-events: all;
+        }
+
+        .main-content {
+          margin-left: 0;
+          padding: 16px;
+        }
+
+        .hamburger-btn {
+          display: flex;
+        }
+
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+        }
+
+        .perm-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .data-table {
+          font-size: 0.8rem;
+        }
+
+        .data-table th,
+        .data-table td {
+          padding: 10px 10px;
+        }
+
+        .filter-bar {
+          gap: 8px;
+        }
+
+        .top-bar {
+          padding: 12px 16px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .stats-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .login-card {
+          padding: 32px 24px;
+        }
+      }
+
+      /* ===== 滚动条 ===== */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e0;
+        border-radius: 3px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #667eea;
+      }
+
+      /* 渐入动画 */
+      .fade-in {
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* 彩带装饰 */
+      .ribbon {
+        position: absolute;
+        top: -8px;
+        right: 16px;
+        background: linear-gradient(135deg, #667eea, #f093fb);
+        color: white;
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 0 0 8px 8px;
+        letter-spacing: 0.05em;
+      }
+
+      /* 空状态 */
+      .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+      }
+
+      .empty-state i {
+        font-size: 3rem;
+        color: #e2e8f0;
+        margin-bottom: 14px;
+      }
+
+      .empty-state p {
+        color: #a0aec0;
+        font-size: 0.9rem;
+      }
+
+      /* 进度条 */
+      .progress-wrap {
+        background: #f0f2ff;
+        border-radius: 20px;
+        height: 8px;
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        height: 100%;
+        border-radius: 20px;
+        background: linear-gradient(90deg, #667eea, #f093fb);
+        transition: width 1s ease;
+      }
+    </style>
+    <style id="ep-styles">
+      #ep-overlay {
+        position: fixed;
+        pointer-events: none;
+        z-index: 2147483646;
+        border: 1px dashed #000;
+        background-color: rgba(92, 134, 243, 0.1);
+        box-sizing: border-box;
+        display: none;
+        transition: all 0.05s ease-out;
+      }
+
+      #ep-label {
+        position: fixed;
+        pointer-events: none;
+        z-index: 2147483646;
+        background: rgba(0, 0, 0, 0.85);
+        color: #fff;
+        padding: 4px 8px;
+        border-radius: 3px;
+        font-size: 12px;
+        font-family: Menlo, Monaco, Consolas, monospace;
+        white-space: nowrap;
+        display: none;
+      }
+
+      #ep-label .tag {
+        color: #e879f9;
+      }
+
+      #ep-label .id {
+        color: #38bdf8;
+      }
+
+      #ep-label .class {
+        color: #4ade80;
+      }
+
+      #ep-label .size {
+        color: #94a3b8;
+        margin-left: 8px;
+      }
+
+      /* 选中状态的高亮 */
+      #ep-overlay.selected {
+        border-color: #22c55e;
+        background-color: rgba(34, 197, 94, 0.1);
+      }
+    </style>
+  </head>
+  <body style="">
+
+    <!-- ===== 欢迎动画遮罩 ===== -->
+    <div id="welcome-overlay" class="hide" style="display: none;">
+      <!-- 星星装饰 -->
+      <span class="star" style="top:12%;left:15%;font-size:1.5rem;animation-delay:0s"><i class="fas fa-star"></i></span>
+      <span class="star" style="top:20%;right:18%;font-size:1rem;animation-delay:0.5s"><i class="fas fa-star"></i></span>
+      <span class="star" style="top:60%;left:8%;font-size:0.8rem;animation-delay:1s"><i class="fas fa-star"></i></span>
+      <span class="star" style="bottom:20%;right:12%;font-size:1.2rem;animation-delay:0.3s"><i class="fas fa-star"></i></span>
+      <span class="star" style="top:38%;left:78%;font-size:0.7rem;animation-delay:0.8s"><i class="fas fa-star"></i></span>
+      <span class="star" style="bottom:35%;left:22%;font-size:1rem;animation-delay:1.2s"><i class="fas fa-sparkles"></i></span>
+
+      <!-- 阿噗角色 -->
+      <div class="apoo-container">
+        <div class="apoo-ear-left">
+          <div class="apoo-ear-inner"></div>
+        </div>
+        <div class="apoo-ear-right">
+          <div class="apoo-ear-inner"></div>
+        </div>
+        <div class="apoo-head"></div>
+        <div class="apoo-eyes">
+          <div class="apoo-eye"></div>
+          <div class="apoo-eye"></div>
+        </div>
+        <div class="apoo-nose"></div>
+        <div class="apoo-mouth"></div>
+        <div class="apoo-cheek apoo-cheek-left"></div>
+        <div class="apoo-cheek apoo-cheek-right"></div>
+        <div class="apoo-body">
+          <div class="apoo-belly"></div>
+        </div>
+        <div class="apoo-hand-left"></div>
+        <div class="apoo-hand-right"></div>
+        <div class="apoo-feet">
+          <div class="apoo-foot"></div>
+          <div class="apoo-foot"></div>
+        </div>
+      </div>
+
+      <!-- 欢迎文字 -->
+      <div class="welcome-text">
+        <div class="welcome-title">你好呀！我是小啊噗 🐾</div>
+        <div class="welcome-sub">欢迎使用售后服务管理系统</div>
+      </div>
+      <div class="loading-dots">
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+      </div>
+    </div>
+
+    <!-- ===== 登录页面 ===== -->
+    <div id="login-page" style="display: none;">
+      <div class="login-card">
+        <div class="login-logo">
+          <div class="logo-icon"><i class="fas fa-headset"></i></div>
+          <h1>售后服务管理系统</h1>
+          <p>After-Sales Service Management Platform</p>
+        </div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label><i class="fas fa-user" style="margin-right:6px;color:#667eea;"></i>用户名</label>
+            <div class="form-input-wrap">
+              <i class="fas fa-user"></i>
+              <input type="text" id="login-username" class="form-input" placeholder="请输入用户名" autocomplete="off">
+            </div>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-lock" style="margin-right:6px;color:#667eea;"></i>密码</label>
+            <div class="form-input-wrap">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="login-password" class="form-input" placeholder="请输入密码">
+            </div>
+          </div>
+          <div class="error-msg" id="login-error" style="display: none;">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>用户名或密码错误，请重试</span>
+          </div>
+          <button type="submit" class="login-btn">
+            <i class="fas fa-sign-in-alt" style="margin-right:8px;"></i>立即登录
+          </button>
+        </form>
+
+        <div class="demo-accounts">
+          <h4><i class="fas fa-info-circle" style="margin-right:5px;"></i>演示账号（点击自动填入）</h4>
+          <div class="demo-item" onclick="fillDemo('admin','admin123')">
+            <div>
+              <span class="demo-badge badge-admin">系统管理员</span>
+              <span class="demo-cred" style="margin-left:8px;">admin / admin123</span>
+            </div>
+            <i class="fas fa-chevron-right" style="color:#cbd5e0;font-size:0.75rem;"></i>
+          </div>
+          <div class="demo-item" onclick="fillDemo('kefu','kefu123')">
+            <div>
+              <span class="demo-badge badge-kefu">售后客服</span>
+              <span class="demo-cred" style="margin-left:8px;">kefu / kefu123</span>
+            </div>
+            <i class="fas fa-chevron-right" style="color:#cbd5e0;font-size:0.75rem;"></i>
+          </div>
+          <div class="demo-item" onclick="fillDemo('user','user123')">
+            <div>
+              <span class="demo-badge badge-user">普通用户</span>
+              <span class="demo-cred" style="margin-left:8px;">user / user123</span>
+            </div>
+            <i class="fas fa-chevron-right" style="color:#cbd5e0;font-size:0.75rem;"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 主应用 ===== -->
+    <div id="main-app" style="display: block;">
+      <!-- 移动端遮罩 -->
+      <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+      <!-- 侧边栏 -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-logo">
+            <div class="sidebar-logo-icon"><i class="fas fa-headset"></i></div>
+            <div>
+              <div class="sidebar-logo-text">售后管理平台</div>
+              <div class="sidebar-logo-sub">After-Sales System v2.0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-label">工作台</div>
+          <div class="nav-item" id="nav-dashboard" onclick="showPanel('dashboard')">
+            <i class="fas fa-chart-pie"></i>
+            <span>数据概览</span>
+          </div>
+        </div>
+
+        <div class="nav-section" style="margin-top:6px;">
+          <div class="nav-label">业务中心</div>
+          <div class="nav-item active" id="nav-orders" onclick="showPanel('orders')">
+            <i class="fas fa-shopping-bag"></i>
+            <span>我的订单</span>
+            <span class="nav-badge" id="badge-orders">12</span>
+          </div>
+          <div class="nav-item" id="nav-aftersale" onclick="showPanel('aftersale')">
+            <i class="fas fa-tools"></i>
+            <span>售后服务</span>
+            <span class="nav-badge" id="badge-aftersale">5</span>
+          </div>
+        </div>
+
+        <div class="nav-section" id="nav-perm-section" style="margin-top: 6px; display: block;">
+          <div class="nav-label">系统设置</div>
+          <div class="nav-item" id="nav-permissions" onclick="showPanel('permissions')">
+            <i class="fas fa-shield-alt"></i>
+            <span>权限管理</span>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i>退出登录
+          </button>
+        </div>
+      </aside>
+
+      <!-- 主内容 -->
+      <main class="main-content">
+        <!-- 顶部栏 -->
+        <div class="top-bar">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button class="hamburger-btn" onclick="toggleSidebar()" id="hamburger">
+              <i class="fas fa-bars"></i>
+            </button>
+            <div class="top-bar-left">
+              <h2 id="page-title">我的订单</h2>
+              <p id="page-sub">管理和查看您的所有订单信息</p>
+            </div>
+          </div>
+          <div class="top-bar-right">
+            <button class="icon-btn" onclick="showToast('刷新成功','数据已更新至最新','fa-sync-alt')">
+              <i class="fas fa-sync-alt"></i>
+            </button>
+            <button class="icon-btn" onclick="showToast('您有3条新消息','请查看售后服务列表','fa-bell')">
+              <i class="fas fa-bell"></i>
+              <span class="notif-dot"></span>
+            </button>
+            <div style="display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid #f0f2ff;">
+              <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#667eea,#f093fb);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.85rem;" id="top-avatar">超</div>
+              <span style="font-size:0.85rem;font-weight:600;color:#2d3748;" id="top-username">超级管理员</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 数据概览面板 -->
+        <div class="panel" id="panel-dashboard" style="">
+          <div class="stats-grid fade-in">
+            <div class="stat-card stat-card-1">
+              <div class="stat-icon stat-icon-1"><i class="fas fa-shopping-bag"></i></div>
+              <div class="stat-value" id="stat-orders-num">12</div>
+              <div class="stat-label">本月订单总量</div>
+              <div class="stat-change stat-up"><i class="fas fa-arrow-up"></i> 12.5% 较上月</div>
+            </div>
+            <div class="stat-card stat-card-2">
+              <div class="stat-icon stat-icon-2"><i class="fas fa-check-circle"></i></div>
+              <div class="stat-value" id="stat-resolved-num">2</div>
+              <div class="stat-label">已解决售后</div>
+              <div class="stat-change stat-up"><i class="fas fa-arrow-up"></i> 8.3% 较上月</div>
+            </div>
+            <div class="stat-card stat-card-3">
+              <div class="stat-icon stat-icon-3"><i class="fas fa-clock"></i></div>
+              <div class="stat-value" id="stat-pending-num">4</div>
+              <div class="stat-label">待处理工单</div>
+              <div class="stat-change stat-down"><i class="fas fa-arrow-down"></i> 3.1% 较上月</div>
+            </div>
+            <div class="stat-card stat-card-4">
+              <div class="stat-icon stat-icon-4"><i class="fas fa-star"></i></div>
+              <div class="stat-value">4.8</div>
+              <div class="stat-label">客户满意度</div>
+              <div class="stat-change stat-up"><i class="fas fa-arrow-up"></i> 0.2 较上月</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;" class="fade-in">
+            <!-- 最新订单 -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-list"></i>最新订单动态</div>
+                <button class="btn btn-outline btn-sm" onclick="showPanel('orders')">查看全部</button>
+              </div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>订单号</th>
+                    <th>商品</th>
+                    <th>金额</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>#OR2024001</td>
+                    <td>智能手表 Pro</td>
+                    <td>¥1,299</td>
+                    <td><span class="status-badge status-paid">已支付</span></td>
+                  </tr>
+                  <tr>
+                    <td>#OR2024002</td>
+                    <td>无线蓝牙耳机</td>
+                    <td>¥399</td>
+                    <td><span class="status-badge status-shipped">已发货</span></td>
+                  </tr>
+                  <tr>
+                    <td>#OR2024003</td>
+                    <td>机械键盘 TKL</td>
+                    <td>¥680</td>
+                    <td><span class="status-badge status-pending">待支付</span></td>
+                  </tr>
+                  <tr>
+                    <td>#OR2024004</td>
+                    <td>便携充电宝</td>
+                    <td>¥199</td>
+                    <td><span class="status-badge status-processing">处理中</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 售后进度 -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-route"></i>售后处理时间线</div>
+                <span class="status-badge status-processing">进行中</span>
+              </div>
+              <div class="timeline">
+                <div class="timeline-item">
+                  <div class="timeline-dot tl-dot-1"><i class="fas fa-file-alt"></i></div>
+                  <div class="timeline-line"></div>
+                  <div class="timeline-body">
+                    <div class="tl-title">用户提交售后申请</div>
+                    <div class="tl-time">2024-01-15 10:30</div>
+                    <div class="tl-desc">订单 #OR2024001 申请退换货，原因：商品存在质量问题</div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot tl-dot-2"><i class="fas fa-search"></i></div>
+                  <div class="timeline-line"></div>
+                  <div class="timeline-body">
+                    <div class="tl-title">客服审核中</div>
+                    <div class="tl-time">2024-01-15 11:45</div>
+                    <div class="tl-desc">客服专员已接单，正在核实问题详情</div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot tl-dot-3"><i class="fas fa-check"></i></div>
+                  <div class="timeline-line"></div>
+                  <div class="timeline-body">
+                    <div class="tl-title">审核通过</div>
+                    <div class="tl-time">2024-01-15 14:20</div>
+                    <div class="tl-desc">售后申请已通过审核，请用户按指引寄回商品</div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot tl-dot-4"><i class="fas fa-truck"></i></div>
+                  <div class="timeline-body">
+                    <div class="tl-title">等待用户寄回商品</div>
+                    <div class="tl-time">待完成</div>
+                    <div class="tl-desc">退货单号：SF1234567890，请将商品寄至仓库</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 满意度进度条 -->
+          <div class="card fade-in" style="margin-top:0;">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-chart-bar"></i>本月售后类型分布</div>
+              <span style="font-size:0.8rem;color:#718096;">更新于今日</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:0.82rem;color:#4a5568;">退换货</span><span style="font-size:0.82rem;font-weight:700;color:#667eea;">45%</span></div>
+                <div class="progress-wrap">
+                  <div class="progress-bar" style="width:45%;background:linear-gradient(90deg,#667eea,#764ba2);"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:0.82rem;color:#4a5568;">维修服务</span><span style="font-size:0.82rem;font-weight:700;color:#48bb78;">28%</span></div>
+                <div class="progress-wrap">
+                  <div class="progress-bar" style="width:28%;background:linear-gradient(90deg,#48bb78,#38a169);"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:0.82rem;color:#4a5568;">退款申请</span><span style="font-size:0.82rem;font-weight:700;color:#ed8936;">18%</span></div>
+                <div class="progress-wrap">
+                  <div class="progress-bar" style="width:18%;background:linear-gradient(90deg,#ed8936,#dd6b20);"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:0.82rem;color:#4a5568;">咨询投诉</span><span style="font-size:0.82rem;font-weight:700;color:#e53e3e;">9%</span></div>
+                <div class="progress-wrap">
+                  <div class="progress-bar" style="width:9%;background:linear-gradient(90deg,#fc8181,#e53e3e);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 我的订单面板 -->
+        <div class="panel active" id="panel-orders" style="">
+          <div class="card fade-in">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-shopping-bag"></i>我的订单列表</div>
+              <div id="order-action-btn"><button class="btn btn-primary btn-sm" onclick="openOrderModal(-1)"><i class="fas fa-plus"></i>新建订单</button></div>
+            </div>
+            <div class="filter-bar">
+              <div class="search-wrap">
+                <i class="fas fa-search"></i>
+                <input type="text" class="search-input" placeholder="搜索订单号..." id="order-search" oninput="filterOrders()">
+              </div>
+              <select class="filter-select" id="order-status-filter" onchange="filterOrders()">
+                <option value="">全部状态</option>
+                <option value="待领取">待领取</option>
+                <option value="处理中">处理中</option>
+                <option value="已完成">已完成</option>
+              </select>
+
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table" id="orders-table">
+                <thead>
+                  <tr>
+                    <th>PX单号</th>
+                    <th>客户名称</th>
+                    <th>异常商品数量</th>
+                    <th>下单时间</th>
+                    <th>处理状态</th>
+                    <th>发货仓</th>
+                    <th>异常原因</th>
+                    <th>订单详情</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-tbody">
+
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 售后服务面板 -->
+        <div class="panel" id="panel-aftersale" style="">
+          <div class="card fade-in">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-tools"></i>售后服务工单</div>
+              <div id="aftersale-action-btn"><button class="btn btn-primary btn-sm" onclick="openAftersaleModal(-1)"><i class="fas fa-plus"></i>提交申请</button></div>
+            </div>
+            <div class="filter-bar">
+              <div class="search-wrap">
+                <i class="fas fa-search"></i>
+                <input type="text" class="search-input" placeholder="搜索工单号、申请人..." id="aftersale-search" oninput="filterAftersale()">
+              </div>
+              <select class="filter-select" id="aftersale-type-filter" onchange="filterAftersale()">
+                <option value="">全部类型</option>
+                <option value="退换货">退换货</option>
+                <option value="维修">维修</option>
+                <option value="退款">退款</option>
+                <option value="投诉">投诉</option>
+              </select>
+              <select class="filter-select" id="aftersale-status-filter" onchange="filterAftersale()">
+                <option value="">全部状态</option>
+                <option value="待处理">待处理</option>
+                <option value="处理中">处理中</option>
+                <option value="已解决">已解决</option>
+                <option value="已拒绝">已拒绝</option>
+              </select>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>工单号</th>
+                    <th>申请人</th>
+                    <th>类型</th>
+                    <th>问题描述</th>
+                    <th>申请时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="aftersale-tbody">
+                  <tr>
+                    <td style="font-weight:600;color:#667eea;">#AS240101</td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#667eea,#f093fb);display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem;font-weight:700;">张</div>张小明
+                      </div>
+                    </td>
+                    <td><span style="font-size:0.78rem;padding:3px 10px;border-radius:20px;background:#f0f2ff;color:#667eea;font-weight:600;">退换货</span></td>
+                    <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">商品屏幕存在划痕，非使用导致</td>
+                    <td>2024-01-13</td>
+                    <td><span class="status-badge status-open">待处理</span></td>
+                    <td><button class="btn btn-success btn-xs" onclick="editAftersale(0)"><i class="fas fa-edit"></i>处理</button>
+                      <button class="btn btn-danger btn-xs" style="margin-left:4px;" onclick="deleteAftersale(0)"><i class="fas fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;color:#667eea;">#AS240102</td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#667eea,#f093fb);display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem;font-weight:700;">李</div>李华丽
+                      </div>
+                    </td>
+                    <td><span style="font-size:0.78rem;padding:3px 10px;border-radius:20px;background:#f0f2ff;color:#667eea;font-weight:600;">退款</span></td>
+                    <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">7天无理由退款申请</td>
+                    <td>2024-01-14</td>
+                    <td><span class="status-badge status-processing">处理中</span></td>
+                    <td><button class="btn btn-success btn-xs" onclick="editAftersale(1)"><i class="fas fa-edit"></i>处理</button>
+                      <button class="btn btn-danger btn-xs" style="margin-left:4px;" onclick="deleteAftersale(1)"><i class="fas fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;color:#667eea;">#AS240103</td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#667eea,#f093fb);display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem;font-weight:700;">王</div>王大力
+                      </div>
+                    </td>
+                    <td><span style="font-size:0.78rem;padding:3px 10px;border-radius:20px;background:#f0f2ff;color:#667eea;font-weight:600;">维修</span></td>
+                    <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">充电接口损坏，无法正常充电</td>
+                    <td>2024-01-15</td>
+                    <td><span class="status-badge status-resolved">已解决</span></td>
+                    <td><button class="btn btn-success btn-xs" onclick="editAftersale(2)"><i class="fas fa-edit"></i>处理</button>
+                      <button class="btn btn-danger btn-xs" style="margin-left:4px;" onclick="deleteAftersale(2)"><i class="fas fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;color:#667eea;">#AS240104</td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#667eea,#f093fb);display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem;font-weight:700;">赵</div>赵小敏
+                      </div>
+                    </td>
+                    <td><span style="font-size:0.78rem;padding:3px 10px;border-radius:20px;background:#f0f2ff;color:#667eea;font-weight:600;">投诉</span></td>
+                    <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">物流配送时间严重延误</td>
+                    <td>2024-01-16</td>
+                    <td><span class="status-badge status-resolved">已解决</span></td>
+                    <td><button class="btn btn-success btn-xs" onclick="editAftersale(3)"><i class="fas fa-edit"></i>处理</button>
+                      <button class="btn btn-danger btn-xs" style="margin-left:4px;" onclick="deleteAftersale(3)"><i class="fas fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;color:#667eea;">#AS240105</td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#667eea,#f093fb);display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem;font-weight:700;">陈</div>陈志远
+                      </div>
+                    </td>
+                    <td><span style="font-size:0.78rem;padding:3px 10px;border-radius:20px;background:#f0f2ff;color:#667eea;font-weight:600;">退换货</span></td>
+                    <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">收到商品与描述严重不符</td>
+                    <td>2024-01-17</td>
+                    <td><span class="status-badge status-processing">处理中</span></td>
+                    <td><button class="btn btn-success btn-xs" onclick="editAftersale(4)"><i class="fas fa-edit"></i>处理</button>
+                      <button class="btn btn-danger btn-xs" style="margin-left:4px;" onclick="deleteAftersale(4)"><i class="fas fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;color:#667eea;">#AS240106</td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#667eea,#f093fb);display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem;font-weight:700;">刘</div>刘梅梅
+                      </div>
+                    </td>
+                    <td><span style="font-size:0.78rem;padding:3px 10px;border-radius:20px;background:#f0f2ff;color:#667eea;font-weight:600;">维修</span></td>
+                    <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">开机黑屏，按键无响应</td>
+                    <td>2024-01-18</td>
+                    <td><span class="status-badge status-open">待处理</span></td>
+                    <td><button class="btn btn-success btn-xs" onclick="editAftersale(5)"><i class="fas fa-edit"></i>处理</button>
+                      <button class="btn btn-danger btn-xs" style="margin-left:4px;" onclick="deleteAftersale(5)"><i class="fas fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;color:#667eea;">#AS240107</td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#667eea,#f093fb);display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem;font-weight:700;">孙</div>孙浩天
+                      </div>
+                    </td>
+                    <td><span style="font-size:0.78rem;padding:3px 10px;border-radius:20px;background:#f0f2ff;color:#667eea;font-weight:600;">退款</span></td>
+                    <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">商品质量问题，申请全额退款</td>
+                    <td>2024-01-19</td>
+                    <td><span class="status-badge status-rejected">已拒绝</span></td>
+                    <td><button class="btn btn-success btn-xs" onclick="editAftersale(6)"><i class="fas fa-edit"></i>处理</button>
+                      <button class="btn btn-danger btn-xs" style="margin-left:4px;" onclick="deleteAftersale(6)"><i class="fas fa-trash"></i></button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 权限管理面板 -->
+        <div class="panel" id="panel-permissions" style="">
+          <div id="perm-content">
+            <div class="card fade-in">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-layer-group"></i>角色权限矩阵</div>
+                <button class="btn btn-primary btn-sm" onclick="showToast('新建角色','角色新建功能开发中...','fa-plus')"><i class="fas fa-plus"></i>新建角色</button>
+              </div>
+              <div class="perm-grid">
+                <div class="perm-card perm-card-admin">
+                  <div class="perm-card-header">
+                    <div class="perm-avatar perm-avatar-admin"><i class="fas fa-crown"></i></div>
+                    <div>
+                      <div class="perm-title">系统管理员</div>
+                      <div class="perm-count">拥有所有权限</div>
+                    </div>
+                  </div>
+                  <ul class="perm-list">
+                    <li><i class="fas fa-eye perm-on"></i><span>查看订单</span><i class="fas fa-check perm-on" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-edit perm-on"></i><span>编辑/删除订单</span><i class="fas fa-check perm-on" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-eye perm-on"></i><span>查看售后</span><i class="fas fa-check perm-on" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-tools perm-on"></i><span>处理售后</span><i class="fas fa-check perm-on" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-shield-alt perm-on"></i><span>查看权限</span><i class="fas fa-check perm-on" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-user-shield perm-on"></i><span>编辑权限</span><i class="fas fa-check perm-on" style="margin-left:auto;"></i></li>
+                  </ul>
+                  <button class="btn btn-outline btn-sm" style="width:100%;margin-top:14px;justify-content:center;" onclick="showToast('角色配置','系统管理员权限配置功能开发中...','fa-cog')"><i class="fas fa-cog"></i>配置权限</button>
+                </div>
+                <div class="perm-card perm-card-kefu">
+                  <div class="perm-card-header">
+                    <div class="perm-avatar perm-avatar-kefu"><i class="fas fa-headset"></i></div>
+                    <div>
+                      <div class="perm-title">售后客服</div>
+                      <div class="perm-count">可处理售后工单</div>
+                    </div>
+                  </div>
+                  <ul class="perm-list">
+                    <li><i class="fas fa-eye perm-on"></i><span>查看订单</span><i class="fas fa-check perm-on" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-edit perm-off"></i><span>编辑/删除订单</span><i class="fas fa-times perm-off" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-eye perm-on"></i><span>查看售后</span><i class="fas fa-check perm-on" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-tools perm-on"></i><span>处理售后</span><i class="fas fa-check perm-on" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-shield-alt perm-off"></i><span>查看权限</span><i class="fas fa-times perm-off" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-user-shield perm-off"></i><span>编辑权限</span><i class="fas fa-times perm-off" style="margin-left:auto;"></i></li>
+                  </ul>
+                  <button class="btn btn-outline btn-sm" style="width:100%;margin-top:14px;justify-content:center;" onclick="showToast('角色配置','售后客服权限配置功能开发中...','fa-cog')"><i class="fas fa-cog"></i>配置权限</button>
+                </div>
+                <div class="perm-card perm-card-user">
+                  <div class="perm-card-header">
+                    <div class="perm-avatar perm-avatar-user"><i class="fas fa-user"></i></div>
+                    <div>
+                      <div class="perm-title">普通用户</div>
+                      <div class="perm-count">可查看及提交申请</div>
+                    </div>
+                  </div>
+                  <ul class="perm-list">
+                    <li><i class="fas fa-eye perm-on"></i><span>查看订单</span><i class="fas fa-check perm-on" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-edit perm-off"></i><span>编辑/删除订单</span><i class="fas fa-times perm-off" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-eye perm-on"></i><span>查看售后</span><i class="fas fa-check perm-on" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-tools perm-off"></i><span>处理售后</span><i class="fas fa-times perm-off" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-shield-alt perm-off"></i><span>查看权限</span><i class="fas fa-times perm-off" style="margin-left:auto;"></i></li>
+                    <li><i class="fas fa-user-shield perm-off"></i><span>编辑权限</span><i class="fas fa-times perm-off" style="margin-left:auto;"></i></li>
+                  </ul>
+                  <button class="btn btn-outline btn-sm" style="width:100%;margin-top:14px;justify-content:center;" onclick="showToast('角色配置','普通用户权限配置功能开发中...','fa-cog')"><i class="fas fa-cog"></i>配置权限</button>
+                </div>
+              </div>
+            </div>
+            <div class="card fade-in">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-users"></i>账号管理</div>
+                <button class="btn btn-primary btn-sm" onclick="showToast('添加账号','账号创建功能开发中...','fa-user-plus')"><i class="fas fa-user-plus"></i>添加账号</button>
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>姓名</th>
+                      <th>用户名</th>
+                      <th>角色</th>
+                      <th>状态</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                          <div style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#667eea,#f093fb);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.8rem;">超</div>超级管理员
+                        </div>
+                      </td>
+                      <td style="color:#718096;">admin</td>
+                      <td><span class="status-badge status-processing">系统管理员</span></td>
+                      <td>
+                        <label class="toggle-switch">
+                          <input type="checkbox" checked="" onchange="showToast('状态已更新','用户状态已禁用','fa-toggle-on')">
+                          <span class="toggle-slider"></span>
+                        </label>
+                      </td>
+                      <td><button class="btn btn-outline btn-xs" onclick="showToast('编辑用户','超级管理员 的编辑功能开发中...','fa-user-edit')"><i class="fas fa-edit"></i>编辑</button></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                          <div style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#667eea,#f093fb);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.8rem;">云</div>客服小云
+                        </div>
+                      </td>
+                      <td style="color:#718096;">kefu</td>
+                      <td><span class="status-badge status-paid">售后客服</span></td>
+                      <td>
+                        <label class="toggle-switch">
+                          <input type="checkbox" checked="" onchange="showToast('状态已更新','用户状态已启用','fa-toggle-on')">
+                          <span class="toggle-slider"></span>
+                        </label>
+                      </td>
+                      <td><button class="btn btn-outline btn-xs" onclick="showToast('编辑用户','客服小云 的编辑功能开发中...','fa-user-edit')"><i class="fas fa-edit"></i>编辑</button></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                          <div style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#667eea,#f093fb);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.8rem;">张</div>张小明
+                        </div>
+                      </td>
+                      <td style="color:#718096;">user</td>
+                      <td><span class="status-badge status-pending">普通用户</span></td>
+                      <td>
+                        <label class="toggle-switch">
+                          <input type="checkbox" checked="" onchange="showToast('状态已更新','用户状态已启用','fa-toggle-on')">
+                          <span class="toggle-slider"></span>
+                        </label>
+                      </td>
+                      <td><button class="btn btn-outline btn-xs" onclick="showToast('编辑用户','张小明 的编辑功能开发中...','fa-user-edit')"><i class="fas fa-edit"></i>编辑</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- 模态框：新建/编辑订单 -->
+    <div class="modal-overlay" id="order-modal">
+      <div class="modal" style="max-width:580px;">
+        <div class="modal-header">
+          <div class="modal-title" id="order-modal-title"><i class="fas fa-plus" style="margin-right:8px;color:#667eea;"></i>新建订单</div>
+          <span class="modal-close" onclick="closeModal('order-modal')"><i class="fas fa-times"></i></span>
+        </div>
+        <!-- 基本信息 -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="modal-field">
+            <label>PX单号</label>
+            <input type="text" class="modal-input" id="order-px-id" placeholder="请输入PX单号">
+          </div>
+          <div class="modal-field">
+            <label>客户名称</label>
+            <input type="text" class="modal-input" id="order-product" placeholder="请输入客户名称">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="modal-field">
+            <label>异常商品数量</label>
+            <input type="number" class="modal-input" id="order-qty" placeholder="1" min="1">
+          </div>
+          <div class="modal-field">
+            <label>发货仓</label>
+            <select class="modal-input" id="order-recipient" style="color:#a0aec0;" onchange="this.style.color=this.value?'#2d3748':'#a0aec0'">
+              <option value="" style="color:#a0aec0;">请选择发货仓</option>
+              <option value="武汉仓" style="color:#2d3748;">武汉仓</option>
+              <option value="武清仓" style="color:#2d3748;">武清仓</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 问题列表区域 -->
+        <div class="modal-field" style="margin-bottom:0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <label style="margin-bottom:0;">问题列表</label>
+            <button type="button" class="btn btn-primary btn-xs" onclick="addProblemItem()">
+              <i class="fas fa-plus"></i>新增问题
+            </button>
+          </div>
+          <div id="problems-list" style="display:flex;flex-direction:column;gap:14px;max-height:380px;overflow-y:auto;padding-right:2px;"></div>
+        </div>
+
+        <div class="modal-footer" style="margin-top:20px;">
+          <button class="btn btn-outline" onclick="closeModal('order-modal')">取消</button>
+          <button class="btn btn-primary" onclick="saveOrder()"><i class="fas fa-check"></i>确认</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模态框：新建/处理售后 -->
+    <div class="modal-overlay" id="aftersale-modal">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title" id="aftersale-modal-title"><i class="fas fa-plus" style="margin-right:8px;color:#667eea;"></i>提交售后申请</div>
+          <span class="modal-close" onclick="closeModal('aftersale-modal')"><i class="fas fa-times"></i></span>
+        </div>
+        <div class="modal-field">
+          <label>关联订单号</label>
+          <input type="text" class="modal-input" id="as-order" placeholder="如：#OR2024001">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="modal-field">
+            <label>售后类型</label>
+            <select class="modal-input" id="as-type">
+              <option value="退换货">退换货</option>
+              <option value="维修">维修</option>
+              <option value="退款">退款</option>
+              <option value="投诉">投诉</option>
+            </select>
+          </div>
+          <div class="modal-field">
+            <label>处理状态</label>
+            <select class="modal-input" id="as-status">
+              <option value="待处理">待处理</option>
+              <option value="处理中">处理中</option>
+              <option value="已解决">已解决</option>
+              <option value="已拒绝">已拒绝</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-field">
+          <label>问题描述</label>
+          <textarea class="modal-input" id="as-desc" rows="3" placeholder="请详细描述您遇到的问题..." style="resize:none;"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" onclick="closeModal('aftersale-modal')">取消</button>
+          <button class="btn btn-primary" onclick="saveAftersale()"><i class="fas fa-paper-plane"></i>提交</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast通知 -->
+    <div class="toast" id="toast">
+      <div class="toast-icon"><i class="fas fa-plus" id="toast-icon"></i></div>
+      <div>
+        <div class="toast-msg" id="toast-msg">新建角色</div>
+        <div class="toast-sub" id="toast-sub">角色新建功能开发中...</div>
+      </div>
+    </div>
+
+    <script>
+      /* ===== 数据层 ===== */
+      const USERS = {
+        admin: {
+          password: 'admin123',
+          role: 'admin',
+          name: '超级管理员',
+          avatar: '超'
+        },
+        kefu: {
+          password: 'kefu123',
+          role: 'kefu',
+          name: '客服小云',
+          avatar: '云'
+        },
+        user: {
+          password: 'user123',
+          role: 'user',
+          name: '张小明',
+          avatar: '张'
+        }
+      };
+      const ROLES = {
+        admin: {
+          label: '系统管理员',
+          badgeClass: 'role-admin-badge',
+          perms: {
+            viewOrders: true,
+            editOrders: true,
+            viewAftersale: true,
+            editAftersale: true,
+            viewPermissions: true,
+            editPermissions: true
+          }
+        },
+        kefu: {
+          label: '售后客服',
+          badgeClass: 'role-kefu-badge',
+          perms: {
+            viewOrders: true,
+            editOrders: false,
+            viewAftersale: true,
+            editAftersale: true,
+            viewPermissions: false,
+            editPermissions: false
+          }
+        },
+        user: {
+          label: '普通用户',
+          badgeClass: 'role-user-badge',
+          perms: {
+            viewOrders: true,
+            editOrders: false,
+            viewAftersale: true,
+            editAftersale: false,
+            viewPermissions: false,
+            editPermissions: false
+          }
+        }
+      };
+      let currentUser = null;
+      let editingOrderIdx = -1;
+      let editingAsIdx = -1;
+      let ordersData = [{
+          id: '#OR2024001',
+          product: '张三',
+          qty: 1,
+          amount: 0,
+          date: '2024-01-12',
+          status: '待领取'
+        },
+        {
+          id: '#OR2024002',
+          product: '李四',
+          qty: 2,
+          amount: 0,
+          date: '2024-01-13',
+          status: '处理中'
+        },
+        {
+          id: '#OR2024003',
+          product: '王五',
+          qty: 1,
+          amount: 0,
+          date: '2024-01-14',
+          status: '待领取'
+        },
+        {
+          id: '#OR2024004',
+          product: '赵六',
+          qty: 3,
+          amount: 0,
+          date: '2024-01-15',
+          status: '处理中'
+        },
+        {
+          id: '#OR2024005',
+          product: '陈七',
+          qty: 1,
+          amount: 0,
+          date: '2024-01-16',
+          status: '已完成'
+        },
+        {
+          id: '#OR2024006',
+          product: '周八',
+          qty: 2,
+          amount: 0,
+          date: '2024-01-17',
+          status: '已完成'
+        },
+        {
+          id: '#OR2024007',
+          product: '吴九',
+          qty: 1,
+          amount: 0,
+          date: '2024-01-18',
+          status: '处理中'
+        },
+        {
+          id: '#OR2024008',
+          product: '郑十',
+          qty: 1,
+          amount: 0,
+          date: '2024-01-19',
+          status: '待领取'
+        },
+        {
+          id: '#OR2024009',
+          product: '冯十一',
+          qty: 1,
+          amount: 0,
+          date: '2024-01-20',
+          status: '待领取'
+        },
+        {
+          id: '#OR2024010',
+          product: '蒋十二',
+          qty: 2,
+          amount: 0,
+          date: '2024-01-21',
+          status: '处理中'
+        },
+        {
+          id: '#OR2024011',
+          product: '沈十三',
+          qty: 1,
+          amount: 0,
+          date: '2024-01-22',
+          status: '已完成'
+        },
+        {
+          id: '#OR2024012',
+          product: '韩十四',
+          qty: 1,
+          amount: 0,
+          date: '2024-01-23',
+          status: '处理中'
+        },
+      ];
+      let aftersaleData = [{
+          id: '#AS240101',
+          user: '张小明',
+          type: '退换货',
+          desc: '商品屏幕存在划痕，非使用导致',
+          date: '2024-01-13',
+          status: '待处理'
+        },
+        {
+          id: '#AS240102',
+          user: '李华丽',
+          type: '退款',
+          desc: '7天无理由退款申请',
+          date: '2024-01-14',
+          status: '处理中'
+        },
+        {
+          id: '#AS240103',
+          user: '王大力',
+          type: '维修',
+          desc: '充电接口损坏，无法正常充电',
+          date: '2024-01-15',
+          status: '已解决'
+        },
+        {
+          id: '#AS240104',
+          user: '赵小敏',
+          type: '投诉',
+          desc: '物流配送时间严重延误',
+          date: '2024-01-16',
+          status: '已解决'
+        },
+        {
+          id: '#AS240105',
+          user: '陈志远',
+          type: '退换货',
+          desc: '收到商品与描述严重不符',
+          date: '2024-01-17',
+          status: '处理中'
+        },
+        {
+          id: '#AS240106',
+          user: '刘梅梅',
+          type: '维修',
+          desc: '开机黑屏，按键无响应',
+          date: '2024-01-18',
+          status: '待处理'
+        },
+        {
+          id: '#AS240107',
+          user: '孙浩天',
+          type: '退款',
+          desc: '商品质量问题，申请全额退款',
+          date: '2024-01-19',
+          status: '已拒绝'
+        },
+      ];
+      /* ===== 欢迎动画 ===== */
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          const overlay = document.getElementById('welcome-overlay');
+          overlay.classList.add('hide');
+          setTimeout(() => {
+            overlay.style.display = 'none';
+            document.getElementById('login-page').style.display = 'flex';
+          }, 800);
+        }, 3200);
+      });
+      /* ===== 工具函数 ===== */
+      function fillDemo(u, p) {
+        document.getElementById('login-username').value = u;
+        document.getElementById('login-password').value = p;
+        document.getElementById('login-error').style.display = 'none';
+      }
+
+      function showToast(msg, sub, icon = 'fa-check') {
+        const t = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        document.getElementById('toast-sub').textContent = sub;
+        document.getElementById('toast-icon').className = 'fas ' + icon;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3500);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+      /* ===== 登录逻辑 ===== */
+      document.getElementById('login-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const uname = document.getElementById('login-username').value.trim();
+        const pass = document.getElementById('login-password').value;
+        const errEl = document.getElementById('login-error');
+        if (USERS[uname] && USERS[uname].password === pass) {
+          currentUser = {
+            username: uname,
+            ...USERS[uname]
+          };
+          errEl.style.display = 'none';
+          document.getElementById('login-page').style.display = 'none';
+          initApp();
+          document.getElementById('main-app').style.display = 'block';
+          showToast('登录成功！', `欢迎回来，${currentUser.name} 😊`, 'fa-hand-wave');
+        } else {
+          errEl.style.display = 'flex';
+        }
+      });
+      /* ===== 初始化应用 ===== */
+      function initApp() {
+        const perms = ROLES[currentUser.role].perms;
+        // 更新用户信息显示
+        document.getElementById('user-avatar-text').textContent = currentUser.avatar;
+        document.getElementById('sidebar-username').textContent = currentUser.name;
+        document.getElementById('top-avatar').textContent = currentUser.avatar;
+        document.getElementById('top-username').textContent = currentUser.name;
+        const roleEl = document.getElementById('sidebar-role');
+        roleEl.textContent = ROLES[currentUser.role].label;
+        roleEl.className = 'user-role-badge ' + ROLES[currentUser.role].badgeClass;
+        // 权限管理导航仅管理员可见
+        const permSection = document.getElementById('nav-perm-section');
+        permSection.style.display = perms.viewPermissions ? 'block' : 'none';
+        // 统计数字
+        document.getElementById('stat-orders-num').textContent = ordersData.length;
+        document.getElementById('stat-resolved-num').textContent = aftersaleData.filter(a => a.status === '已解决').length;
+        document.getElementById('stat-pending-num').textContent = aftersaleData.filter(a => a.status === '待处理' || a.status === '处理中').length;
+        // badge 数量
+        document.getElementById('badge-orders').textContent = ordersData.length;
+        document.getElementById('badge-aftersale').textContent = aftersaleData.filter(a => a.status !== '已解决').length;
+        renderOrders();
+        renderAftersale();
+        renderPermissions();
+        setupOrderActions();
+        setupAftersaleActions();
+      }
+      /* ===== 侧边栏切换（移动端）===== */
+      function toggleSidebar() {
+        const sb = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        sb.classList.toggle('open');
+        overlay.classList.toggle('show');
+      }
+      /* ===== 面板切换 ===== */
+      const panelTitles = {
+        dashboard: ['数据概览', '欢迎回来，小啊噗正在陪伴您 🐾'],
+        orders: ['我的订单', '管理和查看您的所有订单信息'],
+        aftersale: ['售后服务', '处理售后工单，提升客户满意度'],
+        permissions: ['权限管理', '管理系统用户角色与访问权限'],
+      };
+
+      function showPanel(name) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const panel = document.getElementById('panel-' + name);
+        if (panel) panel.classList.add('active');
+        const nav = document.getElementById('nav-' + name);
+        if (nav) nav.classList.add('active');
+        document.getElementById('page-title').textContent = panelTitles[name][0];
+        document.getElementById('page-sub').textContent = panelTitles[name][1];
+        // 关闭移动端侧边栏
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebar-overlay').classList.remove('show');
+        // 触发面板动画
+        if (panel) {
+          panel.style.animation = 'none';
+          setTimeout(() => {
+            panel.style.animation = '';
+          }, 10);
+        }
+      }
+      /* ===== 订单渲染 ===== */
+      function statusClass(s) {
+        const m = {
+          '待领取': 'status-pending',
+          '处理中': 'status-processing',
+          '已完成': 'status-paid',
+          '已解决': 'status-resolved',
+          '待处理': 'status-open',
+          '已拒绝': 'status-rejected'
+        };
+        return m[s] || 'status-pending';
+      }
+
+      function renderOrders(data) {
+        const list = data || ordersData;
+        const tb = document.getElementById('orders-tbody');
+        tb.innerHTML = '';
+        if (!list.length) {
+          tb.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-inbox"></i><p>暂无订单数据</p></div></td></tr>';
+          return;
+        }
+        list.forEach((o) => {
+          const problems = o.problems && o.problems.length ? o.problems : [{
+            desc: o.desc || ''
+          }];
+          const allProblems = o.problems && o.problems.length ? o.problems : [{
+            desc: o.desc || '',
+            attachment: o.attachment || '',
+            reason: o.reason || ''
+          }];
+          // 收集所有异常原因标签（去重）
+          const reasonTags = [...new Set(allProblems.map(p => p.reason).filter(Boolean))];
+          const reasonTagsHtml = reasonTags.map(r => {
+            const rs = reasonStyle(r);
+            return `<span style="display:inline-block;font-size:0.7rem;padding:1px 7px;border-radius:20px;font-weight:700;background:${rs.bg};color:${rs.color};margin-right:3px;">${r}</span>`;
+          }).join('');
+          tb.innerHTML += `
+            <tr>
+              <td style="font-weight:600;color:#667eea;">${o.id}</td>
+              <td>${o.product}</td>
+              <td>${o.qty}</td>
+              <td>${o.date}</td>
+              <td><span class="status-badge ${statusClass(o.status)}">${o.status}</span></td>
+              <td>
+                ${o.recipient
+                  ? `<span style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;padding:3px 10px;border-radius:20px;font-weight:600;background:${o.recipient==='武汉仓'?'#ebf8ff':'#f5f3ff'};color:${o.recipient==='武汉仓'?'#2c5282':'#5b21b6'};"><i class="fas fa-warehouse" style="font-size:0.7rem;"></i>${o.recipient}</span>`
+                  : `<span style="color:#a0aec0;font-size:0.85rem;">—</span>`}
+              </td>
+              <td>
+                <div style="display:flex;flex-wrap:wrap;gap:3px;align-items:center;">
+                  ${reasonTagsHtml || '<span style="color:#a0aec0;font-size:0.78rem;">—</span>'}
+                </div>
+              </td>
+              <td>
+                <button class="btn btn-outline btn-xs" onclick="showOrderDetail(${ordersData.indexOf(o)})">
+                  <i class="fas fa-eye"></i>详情
+                </button>
+              </td>
+            </tr>`;
+        });
+      }
+
+      function filterOrders() {
+        const kw = document.getElementById('order-search').value.toLowerCase();
+        const st = document.getElementById('order-status-filter').value;
+        const filtered = ordersData.filter(o => {
+          const matchKw = !kw || o.id.toLowerCase().includes(kw);
+          const matchSt = !st || o.status === st;
+          return matchKw && matchSt;
+        });
+        renderOrders(filtered);
+      }
+
+      function setupOrderActions() {
+        const perms = ROLES[currentUser.role].perms;
+        const el = document.getElementById('order-action-btn');
+        el.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openOrderModal(-1)"><i class="fas fa-plus"></i>新建订单</button>`;
+      }
+      /* ===== 问题条目管理 ===== */
+      let problemCounter = 0;
+      /* 异常原因选项 */
+      const ABNORMAL_REASONS = ['破损', '少货', '混货', 'SN码异常'];
+      /* 异常原因标签颜色映射 */
+      function reasonStyle(r) {
+        const map = {
+          '破损': {
+            bg: '#fff5f5',
+            color: '#c53030'
+          },
+          '少货': {
+            bg: '#fffbeb',
+            color: '#92400e'
+          },
+          '混货': {
+            bg: '#f0fff4',
+            color: '#276749'
+          },
+          'SN码异常': {
+            bg: '#f5f3ff',
+            color: '#5b21b6'
+          },
+        };
+        return map[r] || {
+          bg: '#f0f2ff',
+          color: '#667eea'
+        };
+      }
+
+      function addProblemItem(desc = '', attachment = '', reason = '') {
+        problemCounter++;
+        const id = 'prob-' + problemCounter;
+        const fileInputId = 'file-' + id;
+        const nameSpanId = 'fname-' + id;
+        const reasonSelId = 'reason-' + id;
+        const container = document.getElementById('problems-list');
+        const div = document.createElement('div');
+        div.id = id;
+        div.style.cssText = 'background:#f7f8ff;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px 14px 10px;position:relative;transition:box-shadow 0.2s;';
+        const reasonOptions = ABNORMAL_REASONS.map(r =>
+          `<option value="${r}" style="color:#2d3748;" ${reason===r?'selected':''}>${r}</option>`
+        ).join('');
+        div.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span style="font-size:0.78rem;font-weight:700;color:#667eea;letter-spacing:0.04em;">
+              <i class="fas fa-exclamation-circle" style="margin-right:5px;"></i>问题 ${container.children.length + 1}
+            </span>
+            <button type="button" onclick="removeProblemItem('${id}')" style="background:none;border:none;cursor:pointer;color:#fc8181;font-size:0.85rem;padding:2px 6px;border-radius:6px;transition:background 0.2s;" onmouseover="this.style.background='#fff5f5'" onmouseout="this.style.background='none'" title="删除此问题">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+            <div>
+              <label style="font-size:0.78rem;font-weight:600;color:#4a5568;display:block;margin-bottom:6px;">异常原因</label>
+              <select class="modal-input problem-reason" id="${reasonSelId}" style="font-size:0.85rem;padding:8px 12px;background:white;color:#a0aec0;" onchange="this.style.color=this.value?'#2d3748':'#a0aec0'">
+                <option value="" style="color:#a0aec0;">请选择异常原因</option>
+                ${reasonOptions}
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.78rem;font-weight:600;color:#4a5568;display:block;margin-bottom:6px;">上传附件</label>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <input type="file" id="${fileInputId}" style="display:none;" onchange="handleProblemUpload('${fileInputId}','${nameSpanId}')">
+                <button type="button" class="btn btn-outline btn-xs" onclick="document.getElementById('${fileInputId}').click()">
+                  <i class="fas fa-paperclip"></i>选择文件
+                </button>
+                <span id="${nameSpanId}" style="font-size:0.72rem;color:${attachment?'#667eea':'#a0aec0'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px;" title="${attachment||''}">${attachment||'未选择'}</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:0.78rem;font-weight:600;color:#4a5568;display:block;margin-bottom:6px;">问题描述</label>
+            <textarea class="modal-input problem-desc" rows="2" placeholder="请对问题进行描述" style="resize:none;color:${desc?'#2d3748':'#a0aec0'};font-size:0.875rem;" onfocus="this.style.color='#2d3748'" onblur="if(!this.value)this.style.color='#a0aec0'">${desc}</textarea>
+          </div>`;
+        container.appendChild(div);
+        refreshProblemNumbers();
+      }
+
+      function removeProblemItem(id) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.style.transition = 'opacity 0.2s,transform 0.2s';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-6px)';
+          setTimeout(() => {
+            el.remove();
+            refreshProblemNumbers();
+          }, 200);
+        }
+      }
+
+      function refreshProblemNumbers() {
+        const items = document.querySelectorAll('#problems-list > div');
+        items.forEach((item, i) => {
+          const label = item.querySelector('span');
+          if (label) label.innerHTML = `<i class="fas fa-exclamation-circle" style="margin-right:5px;"></i>问题 ${i + 1}`;
+        });
+      }
+
+      function handleProblemUpload(fileInputId, nameSpanId) {
+        const input = document.getElementById(fileInputId);
+        const nameEl = document.getElementById(nameSpanId);
+        if (input && input.files && input.files[0]) {
+          nameEl.textContent = input.files[0].name;
+          nameEl.style.color = '#667eea';
+        }
+      }
+
+      function openOrderModal(idx) {
+        editingOrderIdx = idx;
+        problemCounter = 0;
+        document.getElementById('order-modal-title').innerHTML = idx < 0 ?
+          '<i class="fas fa-plus" style="margin-right:8px;color:#667eea;"></i>新建订单' :
+          '<i class="fas fa-edit" style="margin-right:8px;color:#667eea;"></i>编辑订单';
+        // 清空问题列表
+        document.getElementById('problems-list').innerHTML = '';
+        if (idx >= 0) {
+          const o = ordersData[idx];
+          document.getElementById('order-px-id').value = o.pxId || o.id || '';
+          document.getElementById('order-product').value = o.product;
+          document.getElementById('order-qty').value = o.qty;
+          document.getElementById('order-recipient').value = o.recipient || '';
+          // 恢复已有问题
+          const problems = o.problems && o.problems.length ? o.problems : [{
+            desc: o.desc || '',
+            attachment: o.attachment || '',
+            reason: o.reason || ''
+          }];
+          problems.forEach(p => addProblemItem(p.desc, p.attachment, p.reason));
+          // 回显时同步颜色
+          setTimeout(() => {
+            document.querySelectorAll('.problem-reason').forEach(sel => {
+              sel.style.color = sel.value ? '#2d3748' : '#a0aec0';
+            });
+            const recipientSel = document.getElementById('order-recipient');
+            if (recipientSel) recipientSel.style.color = recipientSel.value ? '#2d3748' : '#a0aec0';
+          }, 0);
+        } else {
+          document.getElementById('order-px-id').value = '';
+          document.getElementById('order-product').value = '';
+          document.getElementById('order-qty').value = '';
+          document.getElementById('order-recipient').value = '';
+          // 默认一个空问题
+          addProblemItem();
+        }
+        openModal('order-modal');
+      }
+
+      function editOrder(idx) {
+        openOrderModal(idx);
+      }
+
+      function triggerUpload(btn) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.style.display = 'none';
+        input.onchange = function() {
+          if (input.files && input.files[0]) {
+            const nameEl = btn.parentNode.querySelector('.upload-name');
+            if (nameEl) nameEl.textContent = input.files[0].name;
+            showToast('附件已上传', `文件 "${input.files[0].name}" 上传成功`, 'fa-paperclip');
+          }
+          document.body.removeChild(input);
+        };
+        document.body.appendChild(input);
+        input.click();
+      }
+
+      function saveOrder() {
+        const pxId = document.getElementById('order-px-id').value.trim();
+        const product = document.getElementById('order-product').value.trim();
+        const qty = parseInt(document.getElementById('order-qty').value) || 1;
+        if (!pxId) {
+          showToast('请填写PX单号', 'PX单号不能为空', 'fa-exclamation-circle');
+          return;
+        }
+        if (!product) {
+          showToast('请填写客户名称', '客户名称不能为空', 'fa-exclamation-circle');
+          return;
+        }
+        // 新建时默认状态为待领取
+        // 收集问题列表
+        const problemItems = document.querySelectorAll('#problems-list > div');
+        if (!problemItems.length) {
+          showToast('请至少添加一个问题', '请点击"新增问题"填写问题描述', 'fa-exclamation-circle');
+          return;
+        }
+        const problems = [];
+        let valid = true;
+        problemItems.forEach((item, i) => {
+          const descEl = item.querySelector('.problem-desc');
+          const desc = descEl ? descEl.value.trim() : '';
+          const reasonEl = item.querySelector('.problem-reason');
+          const reason = reasonEl ? reasonEl.value : '';
+          const nameSpan = item.querySelector('[id^="fname-"]');
+          const attachment = nameSpan && nameSpan.textContent !== '未选择' ? nameSpan.textContent : '';
+          if (!reason) {
+            showToast(`问题 ${i+1} 请选择异常原因`, '异常原因为必填项', 'fa-exclamation-circle');
+            valid = false;
+          }
+          if (!desc) {
+            showToast(`问题 ${i+1} 描述不能为空`, '请填写完整的问题描述', 'fa-exclamation-circle');
+            valid = false;
+          }
+          problems.push({
+            desc,
+            reason,
+            attachment
+          });
+        });
+        if (!valid) return;
+        // 兼容旧字段
+        const recipient = document.getElementById('order-recipient').value.trim();
+        const firstDesc = problems[0].desc;
+        const firstAttachment = problems[0].attachment;
+        if (editingOrderIdx < 0) {
+          const newId = pxId.startsWith('#') ? pxId : '#' + pxId;
+          const today = new Date().toISOString().slice(0, 10);
+          ordersData.unshift({
+            id: newId,
+            pxId,
+            product,
+            qty,
+            amount: 0,
+            desc: firstDesc,
+            problems,
+            recipient,
+            date: today,
+            status: '待领取'
+          });
+          showToast('订单创建成功', `订单 ${newId} 已成功添加`, 'fa-check-circle');
+        } else {
+          ordersData[editingOrderIdx] = {
+            ...ordersData[editingOrderIdx],
+            pxId,
+            id: pxId,
+            product,
+            qty,
+            desc: firstDesc,
+            problems,
+            recipient,
+          };
+          showToast('订单更新成功', '订单信息已保存', 'fa-check-circle');
+        }
+        closeModal('order-modal');
+        renderOrders();
+        document.getElementById('stat-orders-num').textContent = ordersData.length;
+        document.getElementById('badge-orders').textContent = ordersData.length;
+      }
+      /* ===== 订单详情弹窗 ===== */
+      function showOrderDetail(idx) {
+        const o = ordersData[idx];
+        if (!o) return;
+        const problems = o.problems && o.problems.length ? o.problems : [{
+          desc: o.desc || '',
+          attachment: o.attachment || ''
+        }];
+        const problemsHtml = problems.map((p, i) => {
+          const rs = p.reason ? reasonStyle(p.reason) : null;
+          return `
+          <div style="background:#f7f8ff;border:1.5px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <span style="font-size:0.75rem;font-weight:700;color:#667eea;"><i class="fas fa-exclamation-circle" style="margin-right:4px;"></i>问题 ${i+1}</span>
+              ${rs ? `<span style="font-size:0.72rem;padding:2px 9px;border-radius:20px;font-weight:700;background:${rs.bg};color:${rs.color};">${p.reason}</span>` : ''}
+            </div>
+            <div style="font-size:0.85rem;color:#4a5568;line-height:1.6;">${p.desc || '<span style="color:#a0aec0;font-style:italic;">暂无描述</span>'}</div>
+            ${p.attachment ? `<div style="margin-top:8px;font-size:0.75rem;color:#667eea;"><i class="fas fa-paperclip" style="margin-right:4px;"></i>${p.attachment}</div>` : ''}
+          </div>`;
+        }).join('');
+        // 创建详情弹窗
+        let detailModal = document.getElementById('order-detail-modal');
+        if (!detailModal) {
+          detailModal = document.createElement('div');
+          detailModal.id = 'order-detail-modal';
+          detailModal.className = 'modal-overlay';
+          detailModal.innerHTML = `<div class="modal" style="max-width:520px;"><div id="order-detail-inner"></div></div>`;
+          detailModal.addEventListener('click', function(e) {
+            if (e.target === detailModal) detailModal.classList.remove('open');
+          });
+          document.body.appendChild(detailModal);
+        }
+        document.getElementById('order-detail-inner').innerHTML = `
+          <div class="modal-header">
+            <div class="modal-title"><i class="fas fa-file-alt" style="margin-right:8px;color:#667eea;"></i>订单详情</div>
+            <span class="modal-close" onclick="document.getElementById('order-detail-modal').classList.remove('open')"><i class="fas fa-times"></i></span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+            <div style="background:#f7f8ff;border-radius:10px;padding:12px 14px;">
+              <div style="font-size:0.72rem;color:#a0aec0;font-weight:600;margin-bottom:4px;">PX单号</div>
+              <div style="font-size:0.9rem;font-weight:700;color:#667eea;">${o.id}</div>
+            </div>
+            <div style="background:#f7f8ff;border-radius:10px;padding:12px 14px;">
+              <div style="font-size:0.72rem;color:#a0aec0;font-weight:600;margin-bottom:4px;">客户名称</div>
+              <div style="font-size:0.9rem;font-weight:600;color:#2d3748;">${o.product}</div>
+            </div>
+            <div style="background:#f7f8ff;border-radius:10px;padding:12px 14px;">
+              <div style="font-size:0.72rem;color:#a0aec0;font-weight:600;margin-bottom:4px;">异常商品数量</div>
+              <div style="font-size:0.9rem;font-weight:600;color:#2d3748;">${o.qty} 件</div>
+            </div>
+            <div style="background:#f7f8ff;border-radius:10px;padding:12px 14px;">
+              <div style="font-size:0.72rem;color:#a0aec0;font-weight:600;margin-bottom:4px;">下单时间</div>
+              <div style="font-size:0.9rem;font-weight:600;color:#2d3748;">${o.date}</div>
+            </div>
+            <div style="background:#f7f8ff;border-radius:10px;padding:12px 14px;">
+              <div style="font-size:0.72rem;color:#a0aec0;font-weight:600;margin-bottom:4px;">发货仓</div>
+              <div style="font-size:0.9rem;font-weight:600;">
+                ${o.recipient
+                  ? `<span style="display:inline-flex;align-items:center;gap:5px;font-size:0.82rem;padding:3px 10px;border-radius:20px;font-weight:600;background:${o.recipient==='武汉仓'?'#ebf8ff':'#f5f3ff'};color:${o.recipient==='武汉仓'?'#2c5282':'#5b21b6'};"><i class="fas fa-warehouse" style="font-size:0.72rem;"></i>${o.recipient}</span>`
+                  : `<span style="color:#a0aec0;">—</span>`}
+              </div>
+            </div>
+            <div style="background:#f7f8ff;border-radius:10px;padding:12px 14px;">
+              <div style="font-size:0.72rem;color:#a0aec0;font-weight:600;margin-bottom:4px;">处理状态</div>
+              <div><span class="status-badge ${statusClass(o.status)}">${o.status}</span></div>
+            </div>
+          </div>
+          <div style="margin-bottom:6px;">
+            <div style="font-size:0.82rem;font-weight:700;color:#4a5568;margin-bottom:10px;"><i class="fas fa-list-ul" style="margin-right:6px;color:#667eea;"></i>问题列表（共 ${problems.length} 条）</div>
+            ${problemsHtml}
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('order-detail-modal').classList.remove('open')"><i class="fas fa-check"></i>关闭</button>
+          </div>`;
+        detailModal.classList.add('open');
+      }
+
+      function deleteOrder(idx) {
+        const id = ordersData[idx].id;
+        ordersData.splice(idx, 1);
+        renderOrders();
+        showToast('订单已删除', `订单 ${id} 已移除`, 'fa-trash');
+        document.getElementById('stat-orders-num').textContent = ordersData.length;
+        document.getElementById('badge-orders').textContent = ordersData.length;
+      }
+      /* ===== 售后渲染 ===== */
+      function renderAftersale(data) {
+        const perms = ROLES[currentUser.role].perms;
+        const list = data || aftersaleData;
+        const tb = document.getElementById('aftersale-tbody');
+        tb.innerHTML = '';
+        if (!list.length) {
+          tb.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-inbox"></i><p>暂无工单数据</p></div></td></tr>';
+          return;
+        }
+        list.forEach((a, i) => {
+          const realIdx = aftersaleData.indexOf(a);
+          let actions = '';
+          if (perms.editAftersale) {
+            actions = `<button class="btn btn-success btn-xs" onclick="editAftersale(${realIdx})"><i class="fas fa-edit"></i>处理</button>
+                       <button class="btn btn-danger btn-xs" style="margin-left:4px;" onclick="deleteAftersale(${realIdx})"><i class="fas fa-trash"></i></button>`;
+          } else {
+            actions = `<button class="btn btn-outline btn-xs" onclick="showToast('权限不足','您没有处理售后的权限','fa-lock')"><i class="fas fa-eye"></i>查看</button>`;
+          }
+          tb.innerHTML += `
+            <tr>
+                <td style="font-weight:600;color:#667eea;">${a.id}</td>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#667eea,#f093fb);display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem;font-weight:700;">${a.user.charAt(0)}</div>${a.user}</div></td>
+                <td><span style="font-size:0.78rem;padding:3px 10px;border-radius:20px;background:#f0f2ff;color:#667eea;font-weight:600;">${a.type}</span></td>
+                <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.desc}</td>
+                <td>${a.date}</td>
+                <td><span class="status-badge ${statusClass(a.status)}">${a.status}</span></td>
+                <td>${actions}</td>
+            </tr>`;
+        });
+      }
+
+      function filterAftersale() {
+        const kw = document.getElementById('aftersale-search').value.toLowerCase();
+        const tp = document.getElementById('aftersale-type-filter').value;
+        const st = document.getElementById('aftersale-status-filter').value;
+        const filtered = aftersaleData.filter(a =>
+          (!kw || a.id.toLowerCase().includes(kw) || a.user.toLowerCase().includes(kw)) &&
+          (!tp || a.type === tp) &&
+          (!st || a.status === st)
+        );
+        renderAftersale(filtered);
+      }
+
+      function setupAftersaleActions() {
+        const perms = ROLES[currentUser.role].perms;
+        const el = document.getElementById('aftersale-action-btn');
+        if (perms.editAftersale) {
+          el.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openAftersaleModal(-1)"><i class="fas fa-plus"></i>提交申请</button>`;
+        } else if (perms.viewAftersale && !perms.editAftersale) {
+          el.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openAftersaleModal(-1)"><i class="fas fa-paper-plane"></i>我要申请售后</button>`;
+        } else {
+          el.innerHTML = `<span style="font-size:0.78rem;color:#a0aec0;"><i class="fas fa-lock" style="margin-right:4px;"></i>仅可浏览</span>`;
+        }
+      }
+
+      function openAftersaleModal(idx) {
+        editingAsIdx = idx;
+        const perms = ROLES[currentUser.role].perms;
+        document.getElementById('aftersale-modal-title').innerHTML = idx < 0 ?
+          '<i class="fas fa-plus" style="margin-right:8px;color:#667eea;"></i>提交售后申请' :
+          '<i class="fas fa-edit" style="margin-right:8px;color:#667eea;"></i>处理工单';
+        const statusSel = document.getElementById('as-status');
+        if (!perms.editAftersale || currentUser.role === 'user') {
+          statusSel.disabled = true;
+          statusSel.value = '待处理';
+        } else {
+          statusSel.disabled = false;
+        }
+        if (idx >= 0) {
+          const a = aftersaleData[idx];
+          document.getElementById('as-order').value = a.id;
+          document.getElementById('as-type').value = a.type;
+          document.getElementById('as-status').value = a.status;
+          document.getElementById('as-desc').value = a.desc;
+        } else {
+          document.getElementById('as-order').value = '';
+          document.getElementById('as-type').value = '退换货';
+          document.getElementById('as-status').value = '待处理';
+          document.getElementById('as-desc').value = '';
+        }
+        openModal('aftersale-modal');
+      }
+
+      function editAftersale(idx) {
+        openAftersaleModal(idx);
+      }
+
+      function saveAftersale() {
+        const order = document.getElementById('as-order').value.trim();
+        const type = document.getElementById('as-type').value;
+        const status = document.getElementById('as-status').value;
+        const desc = document.getElementById('as-desc').value.trim();
+        if (!desc) {
+          showToast('请填写问题描述', '问题描述不能为空', 'fa-exclamation-circle');
+          return;
+        }
+        if (editingAsIdx < 0) {
+          const newId = '#AS24' + String(aftersaleData.length + 108).padStart(4, '0');
+          const today = new Date().toISOString().slice(0, 10);
+          aftersaleData.unshift({
+            id: newId,
+            user: currentUser.name,
+            type,
+            desc,
+            date: today,
+            status: '待处理'
+          });
+          showToast('售后申请已提交', `工单 ${newId} 已提交，等待处理`, 'fa-check-circle');
+        } else {
+          aftersaleData[editingAsIdx] = {
+            ...aftersaleData[editingAsIdx],
+            type,
+            status,
+            desc
+          };
+          showToast('工单更新成功', `售后工单信息已保存`, 'fa-check-circle');
+        }
+        closeModal('aftersale-modal');
+        renderAftersale();
+        const pendingCount = aftersaleData.filter(a => a.status !== '已解决').length;
+        document.getElementById('badge-aftersale').textContent = pendingCount;
+        document.getElementById('stat-pending-num').textContent = aftersaleData.filter(a => a.status === '待处理' || a.status === '处理中').length;
+        document.getElementById('stat-resolved-num').textContent = aftersaleData.filter(a => a.status === '已解决').length;
+      }
+
+      function deleteAftersale(idx) {
+        const id = aftersaleData[idx].id;
+        aftersaleData.splice(idx, 1);
+        renderAftersale();
+        showToast('工单已删除', `工单 ${id} 已移除`, 'fa-trash');
+        const pendingCount = aftersaleData.filter(a => a.status !== '已解决').length;
+        document.getElementById('badge-aftersale').textContent = pendingCount;
+      }
+      /* ===== 权限管理渲染 ===== */
+      function renderPermissions() {
+        const perms = ROLES[currentUser.role].perms;
+        const el = document.getElementById('perm-content');
+        if (!perms.viewPermissions) {
+          el.innerHTML = `
+            <div class="card fade-in">
+                <div class="lock-msg">
+                    <i class="fas fa-lock"></i>
+                    <p style="font-size:1.1rem;font-weight:700;color:#4a5568;margin-bottom:8px;">权限不足</p>
+                    <p>您当前的账户角色（${ROLES[currentUser.role].label}）没有查看权限管理的权限。</p>
+                    <p style="margin-top:6px;">请联系系统管理员获取相应权限。</p>
+                </div>
+            </div>`;
+          return;
+        }
+        // 权限矩阵卡片
+        const permDefs = [{
+            key: 'viewOrders',
+            label: '查看订单',
+            icon: 'fa-eye'
+          },
+          {
+            key: 'editOrders',
+            label: '编辑/删除订单',
+            icon: 'fa-edit'
+          },
+          {
+            key: 'viewAftersale',
+            label: '查看售后',
+            icon: 'fa-eye'
+          },
+          {
+            key: 'editAftersale',
+            label: '处理售后',
+            icon: 'fa-tools'
+          },
+          {
+            key: 'viewPermissions',
+            label: '查看权限',
+            icon: 'fa-shield-alt'
+          },
+          {
+            key: 'editPermissions',
+            label: '编辑权限',
+            icon: 'fa-user-shield'
+          },
+        ];
+        const roleCards = [{
+            key: 'admin',
+            label: '系统管理员',
+            desc: '拥有所有权限',
+            icon: 'fa-crown',
+            avatarClass: 'perm-avatar-admin',
+            cardClass: 'perm-card-admin'
+          },
+          {
+            key: 'kefu',
+            label: '售后客服',
+            desc: '可处理售后工单',
+            icon: 'fa-headset',
+            avatarClass: 'perm-avatar-kefu',
+            cardClass: 'perm-card-kefu'
+          },
+          {
+            key: 'user',
+            label: '普通用户',
+            desc: '可查看及提交申请',
+            icon: 'fa-user',
+            avatarClass: 'perm-avatar-user',
+            cardClass: 'perm-card-user'
+          },
+        ];
+        let cards = roleCards.map(r => {
+          const rPerms = ROLES[r.key].perms;
+          const items = permDefs.map(p => {
+            const on = rPerms[p.key];
+            return `<li><i class="fas ${p.icon} ${on?'perm-on':'perm-off'}"></i><span>${p.label}</span><i class="fas ${on?'fa-check perm-on':'fa-times perm-off'}" style="margin-left:auto;"></i></li>`;
+          }).join('');
+          return `
+        <div class="perm-card ${r.cardClass}">
+            <div class="perm-card-header">
+                <div class="perm-avatar ${r.avatarClass}"><i class="fas ${r.icon}"></i></div>
+                <div>
+                    <div class="perm-title">${r.label}</div>
+                    <div class="perm-count">${r.desc}</div>
+                </div>
+            </div>
+            <ul class="perm-list">${items}</ul>
+            ${perms.editPermissions ? `<button class="btn btn-outline btn-sm" style="width:100%;margin-top:14px;justify-content:center;" onclick="showToast('角色配置','${r.label}权限配置功能开发中...','fa-cog')"><i class="fas fa-cog"></i>配置权限</button>` : ''}
+        </div>`;
+        }).join('');
+        // 用户账号列表
+        const userRows = Object.entries(USERS).map(([uname, info]) => {
+          const rd = ROLES[info.role];
+          return `
+        <tr>
+            <td><div style="display:flex;align-items:center;gap:10px;"><div style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#667eea,#f093fb);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.8rem;">${info.avatar}</div>${info.name}</div></td>
+            <td style="color:#718096;">${uname}</td>
+            <td><span class="status-badge ${uname==='admin'?'status-processing':uname==='kefu'?'status-paid':'status-pending'}">${rd.label}</span></td>
+            <td>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked onchange="showToast('状态已更新','用户状态已${uname==='admin'?'禁用':'启用'}','fa-toggle-on')">
+                    <span class="toggle-slider"></span>
+                </label>
+            </td>
+            <td>${perms.editPermissions ? `<button class="btn btn-outline btn-xs" onclick="showToast('编辑用户','${info.name} 的编辑功能开发中...','fa-user-edit')"><i class="fas fa-edit"></i>编辑</button>` : `<span style="color:#a0aec0;font-size:0.78rem;"><i class="fas fa-lock"></i> 无权限</span>`}</td>
+        </tr>`;
+        }).join('');
+        el.innerHTML = `
+    <div class="card fade-in">
+        <div class="card-header">
+            <div class="card-title"><i class="fas fa-layer-group"></i>角色权限矩阵</div>
+            ${perms.editPermissions ? `<button class="btn btn-primary btn-sm" onclick="showToast('新建角色','角色新建功能开发中...','fa-plus')"><i class="fas fa-plus"></i>新建角色</button>` : ''}
+        </div>
+        <div class="perm-grid">${cards}</div>
+    </div>
+    <div class="card fade-in">
+        <div class="card-header">
+            <div class="card-title"><i class="fas fa-users"></i>账号管理</div>
+            ${perms.editPermissions ? `<button class="btn btn-primary btn-sm" onclick="showToast('添加账号','账号创建功能开发中...','fa-user-plus')"><i class="fas fa-user-plus"></i>添加账号</button>` : ''}
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead><tr><th>姓名</th><th>用户名</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>${userRows}</tbody>
+            </table>
+        </div>
+    </div>`;
+      }
+      /* ===== 退出登录 ===== */
+      function logout() {
+        currentUser = null;
+        document.getElementById('main-app').style.display = 'none';
+        document.getElementById('login-username').value = '';
+        document.getElementById('login-password').value = '';
+        document.getElementById('login-page').style.display = 'flex';
+        showToast('已安全退出', '期待下次与小啊噗再见 🐾', 'fa-door-open');
+      }
+    </script>
+
+    <div id="ep-overlay" style="display: none;"></div>
+    <div id="ep-label" style="display: none;"></div>
+
+  </body>
+</html>
